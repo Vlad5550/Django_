@@ -14,7 +14,6 @@ ACCESARI = []
 
 
 class Accesare:
-
     # LAB 1,  4:
     # Contor comun pentru ID-uri autoincrementate.
     _contor = count(1)
@@ -22,9 +21,7 @@ class Accesare:
     # LAB 1,   3 și 7:
     # Numele zilelor și lunilor în limba română.
     ZILE = ["Luni", "Marți", "Miercuri", "Joi", "Vineri", "Sâmbătă", "Duminică"]
-    LUNI = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie",
-            "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"]
-
+    LUNI = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"]
     # LAB 1,  4:
     # Constructorul inițializează obiectul și atributele sale.
     def __init__(self, ip_client, url, parametri=None):
@@ -33,7 +30,6 @@ class Accesare:
         self.url = url
         self.parametri = parametri if parametri is not None else {}
         self.data = timezone.localtime(timezone.now())
-
     # LAB 1,  5:
     # Returnează parametrii ca listă de tupluri (nume, valoare).
     # QueryDict și getlist() permit păstrarea valorilor parametrilor repetați.
@@ -50,7 +46,6 @@ class Accesare:
             rezultat.append((nume, valoare))
 
         return rezultat
-
     # LAB 1,  6:
     # Returnează URL-ul complet 
     def string_url(self):
@@ -73,7 +68,6 @@ class Accesare:
             "%M": f"{data.minute:02d}",
             "%S": f"{data.second:02d}",
         }
-
         rezultat = format
         for directiva, valoare in inlocuiri.items():
             rezultat = rezultat.replace(directiva, valoare)
@@ -107,42 +101,32 @@ class Accesare:
             f"lista_parametri: {self.lista_parametri()}"
         )
 
-
-
-# LAB 1 și LAB 2,   2:
-# FUNCȚII VIEW PENTRU PAGINI
+# LAB 1 și LAB 2, 2:
+# fct view - pagini
 def index(request):
     return render(request, "Atelier_Ciocolata/index.html")
 
-
-# LAB 1, SUBPUNCTELE 2, 3, 7 și 10:
+# LAB 1,  2 3 7 și 10:
 # Folosește obiectul creat de middleware și parametrul GET "data".
 def info(request):
     return render(request, "Atelier_Ciocolata/info.html", {
-        "data_html": request.accesare.calculeaza_data(
-            data=request.GET.get("data", "")
-        )
+        "data_html": request.accesare.calculeaza_data( data=request.GET.get("data", "") )
     })
 
-
-# LAB 2,   1,  5;    2,  7.
+# LAB 2, 1 5;    2 7.
 def despre(request):
     return render(request, "Atelier_Ciocolata/despre.html")
-
 
 def istoric(request):
     return render(request, "Atelier_Ciocolata/istoric.html")
 
-
-# LAB 2,   2,  10:
+# LAB 2, 2, 10:
 # Pagină generică pentru funcționalitățile neimplementate.
 def in_lucru(request, titlu="Pagină"):
     return render(request, "Atelier_Ciocolata/in_lucru.html", {"titlu": titlu})
 
-
-# LAB 2,   1,  4:
-# SELECTAREA VALORII UNUI CÂMP PENTRU TABEL
-
+# LAB 2, 1,4:
+#  selectarea valorii unui camp pentru tabel
 # Dicționarul permite asocierea numelui unui câmp cu valoarea sa.
 def valoare_camp(accesare, camp):
     campuri = {
@@ -156,11 +140,9 @@ def valoare_camp(accesare, camp):
         "calculeaza_data": accesare.data_text("%d %B %Y, %H:%M:%S"),
         "lista_parametri": accesare.lista_parametri(),
     }
-
     return campuri[camp]
 
-
-# LAB 2,   1,   1-5:
+# LAB 2, 1,   1-5:
 # functia principala a jurnalului
 def log(request):
 
@@ -172,7 +154,6 @@ def log(request):
     #  2: selectarea după ID-uri primite prin URL.
     # getlist() acceptă parametri repetați, iar split() separă ID-urile prin virgulă.
     if "iduri" in request.GET:
-
         iduri = []
 
         for valoare in request.GET.getlist("iduri"):
@@ -287,7 +268,7 @@ def log(request):
     for a in toate:
         detalii.append((a.id, a.data_text("%d %B %Y, %H:%M:%S")))
 
-    # Transmite datele calculate către template-ul log.html.
+    # Transmite datele calculate către template-ul log.html
     return render(request, "Atelier_Ciocolata/log.html", {
         "accesari": selectate,
         "total": len(toate),
@@ -307,20 +288,15 @@ def log(request):
         "pagina_minima": pagina_minima,
         "pagina_maxima": pagina_maxima,
     })
-
 # LAB 2,   1,  5:
-# re_path transmite ID-ul capturat ca string.
+# re_path transmite ID-ul ca string.
 # Căutăm accesarea și afișăm pagina individuală.
 def accesare_id(request, id):
     id = int(id)
 
     for accesare in ACCESARI:
         if accesare.id == id:
-            return render(
-                request,
-                "Atelier_Ciocolata/accesare.html",
-                {"accesare": accesare}
-            )
+            return render(request,"Atelier_Ciocolata/accesare.html", {"accesare": accesare})
 
     # Dacă ID-ul nu există, returnează eroarea HTTP 404.
     raise Http404("Accesarea nu exista")
@@ -328,7 +304,7 @@ def accesare_id(request, id):
 
 # 1. Middleware
 
-# Preia IP-ul, URL-ul și parametrii request-ului și creează un obiect Accesare.
+# Preia IP-ul, URL-ul și      parametrii request-ului       și creează un obiect Accesare.
 
 #----
 # 2. Clasa Accesare – Laboratorul 1

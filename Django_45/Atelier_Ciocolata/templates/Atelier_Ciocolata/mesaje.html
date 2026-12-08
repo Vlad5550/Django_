@@ -1,0 +1,30 @@
+{% extends 'Atelier_Ciocolata/baza.html' %}
+{% block title %}Mesaje {{ departament.nume }} | Atelierul de Ciocolată{% endblock %}
+{% block content %}
+<section class="panel">
+    <h1>Mesaje – {{ departament.nume }}</h1>
+    <form method="get" class="sort-form">
+        <label>An <input type="number" name="an" min="2000" max="2100" value="{{ an }}"></label>
+        <label>Lună <input type="number" name="luna" min="1" max="12" value="{{ luna }}"></label>
+        <label>Zi <input type="number" name="zi" min="1" max="31" value="{{ zi }}"></label>
+        <button class="button" type="submit">Filtrează după dată</button>
+    </form>
+    <p>Rezultate: {{ mesaje|length }}</p>
+</section>
+{% for mesaj in mesaje %}
+<article class="message-card tip-{{ mesaj.clasa_tip }} {% if mesaj.urgent %}urgent-message{% endif %}">
+    <h2>{{ mesaj.subiect }} {% if mesaj.urgent %}<span class="urgent-label">URGENT</span>{% endif %}</h2>
+    <p><strong>{{ mesaj.nume }} {{ mesaj.prenume }}</strong> · {{ mesaj.email }} · {{ mesaj.telefon }}</p>
+    <p>{{ mesaj.tip_mesaj }} → {{ mesaj.departament }} · {{ mesaj.data_primire }} · {{ mesaj.min_zile }} zile</p>
+    {% for cheie, valoare in mesaj.items %}
+        {% if cheie == "mesaj" %}<div class="saved-message">{{ valoare|safe }}</div>
+        {% elif cheie == "imagini" %}
+            {% for imagine in valoare %}<p><a href="{{ imagine }}" target="_blank">Imagine atașată {{ forloop.counter }}</a></p>{% endfor %}
+        {% endif %}
+    {% endfor %}
+    <details><summary>Toate datele mesajului</summary>
+        <dl>{% for cheie, valoare in mesaj.items %}{% if cheie != "mesaj" and cheie != "clasa_tip" and cheie != "nume_fisier" %}<dt>{{ cheie }}</dt><dd>{{ valoare }}</dd>{% endif %}{% endfor %}</dl>
+    </details>
+</article>
+{% empty %}<p class="panel">Nu există mesaje pentru departamentul și data selectate.</p>{% endfor %}
+{% endblock %}

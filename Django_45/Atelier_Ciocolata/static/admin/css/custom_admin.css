@@ -1,0 +1,16 @@
+body { background: #fff8f0; }
+#header { background: #4b241b; color: #fff2df; }
+#header a:link, #header a:visited { color: #fff2df; }
+#site-name { display: flex; align-items: center; }
+#site-name a { display: flex; align-items: center; gap: 12px; }
+.admin-logo { width: 42px; height: 42px; object-fit: contain; }
+#nav-sidebar { background: #f1dfca; }
+#nav-sidebar a { color: #542b20; }
+#nav-sidebar .current-model { background: #dfc1a8; }
+div.breadcrumbs { background: #8a4b32; color: #fff; }
+div.breadcrumbs a { color: #fff2df; }
+#changelist .results tr.selected, #changelist .results tr.selected td { background: #f3d9bd !important; }
+.module h2, .module caption, .inline-group h2 { background: #6b3424; color: #fff; }
+.button, input[type=submit], input[type=button], .submit-row input { background: #754330; }
+.button:hover, input[type=submit]:hover, input[type=button]:hover { background: #4b241b; }
+:focus { outline-color: #b66b3d; }

@@ -1,0 +1,122 @@
+{% extends 'Atelier_Ciocolata/baza.html' %}
+{% load static %}
+{% block title %}{% if categorie_curenta %}{{ categorie_curenta.nume }}{% else %}Produse{% endif %} | Atelierul de Ciocolată{% endblock %}
+{% block content %}
+<div id="shop-content">
+    <section class="panel shop-heading">
+        {% if categorie_curenta %}
+            <p class="eyebrow">Categorie</p>
+            <h1 style="color: {{ categorie_curenta.culoare }}"><i class="fa-solid {{ categorie_curenta.sigla }}"></i> {{ categorie_curenta.nume }}</h1>
+            <p>{{ categorie_curenta.descriere|default:"Descoperă produsele din această categorie." }}</p>
+        {% else %}
+            <p class="eyebrow">Magazin</p>
+            <h1>Toate produsele</h1>
+            <p>Descoperă sortimentul atelierului nostru.</p>
+        {% endif %}
+    </section>
+
+    <form method="get" action="{{ request.path }}" class="filter-form" data-ajax-form>
+        {% for hidden in filtru_form.hidden_fields %}{{ hidden }}{% endfor %}
+        {% for tag in taguri_active %}<input type="hidden" name="tag" value="{{ tag.nume }}">{% endfor %}
+        <h2>Filtrare produse</h2>
+        <div class="filter-grid">
+            {% for field in filtru_form.visible_fields %}
+            <div class="filter-field">
+                {{ field.label_tag }}{{ field }}
+                {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+        {% for error in filtru_form.non_field_errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        <div class="filter-actions">
+            <label>Ordonează după
+                <select name="col">
+                    <option value="nume" {% if coloana == 'nume' %}selected{% endif %}>Nume</option>
+                    <option value="pret" {% if coloana == 'pret' %}selected{% endif %}>Preț</option>
+                    <option value="gramaj" {% if coloana == 'gramaj' %}selected{% endif %}>Gramaj</option>
+                    <option value="stoc" {% if coloana == 'stoc' %}selected{% endif %}>Stoc</option>
+                </select>
+            </label>
+            <label>Ordine
+                <select name="sort">
+                    <option value="a" {% if sortare == 'a' %}selected{% endif %}>Crescător</option>
+                    <option value="d" {% if sortare == 'd' %}selected{% endif %}>Descrescător</option>
+                </select>
+            </label>
+            <button class="button" type="submit">Aplică filtrele</button>
+            <a class="button button-light" href="{{ request.path }}?reset=1" onclick="return confirm('Veți pierde filtrele selectate. Doriți să continuați?')">Resetează filtrele</a>
+        </div>
+    </form>
+
+    {% if taguri_active %}
+    <div class="active-tags">
+        <strong>Taguri active:</strong>
+        {% for tag in taguri_active %}<a class="active-tag" data-ajax href="{{ tag.url }}">{{ tag.nume }} <span>×</span></a>{% endfor %}
+    </div>
+    {% endif %}
+
+    <section id="listing-results">
+        <p class="results-info">Se afișează produsele între {{ inceput }} și {{ sfarsit }} din {{ total_produse }} produse.</p>
+        {% include 'Atelier_Ciocolata/paginare.html' %}
+        {% if produse_afisate %}
+        <div class="product-grid cols-{{ nr_coloane }}">
+            {% for item in produse_afisate %}
+            {% with p=item.produs %}
+            <article class="product-card {% if item.stoc_limitat %}low-stock{% endif %}" style="border-top-color: {{ p.categorie.culoare }}">
+                <a href="{{ p.get_absolute_url }}" class="product-image">
+                    {% if p.imagine %}<img src="{{ p.imagine.url }}" alt="{{ p.nume }}">
+                    {% else %}<img src="{% static 'imagini/imagine-indisponibila.svg' %}" alt="Imagine indisponibilă">{% endif %}
+                </a>
+                <div class="product-card-body">
+                    <p class="category-label" style="color: {{ p.categorie.culoare }}">
+                        <i class="fa-solid {{ p.categorie.sigla }}"></i>
+                        <a href="{{ p.categorie.get_absolute_url }}">{{ p.categorie.nume }}</a>
+                    </p>
+                    <h2><a href="{{ p.get_absolute_url }}">{{ p.nume }}</a></h2>
+                    <p>{{ p.get_tip_display }} · {{ p.gramaj_g }} g{% if p.procent_cacao != None %} · {{ p.procent_cacao }}% cacao{% endif %}</p>
+                    <p class="product-price">{{ p.pret }} lei</p>
+                    <p>Stoc: {{ p.stoc }}</p>
+                    {% if item.stoc_limitat %}<p class="low-stock-label">Stoc limitat!</p>{% endif %}
+                    {% if item.taguri_link %}<div class="tag-list">{% for tag in item.taguri_link %}<a data-ajax href="{{ tag.url }}">#{{ tag.nume }}</a>{% endfor %}</div>{% endif %}
+                </div>
+            </article>
+            {% endwith %}
+            {% endfor %}
+        </div>
+        {% else %}<p class="panel">Nu există produse pentru filtrele selectate.</p>{% endif %}
+        {% include 'Atelier_Ciocolata/paginare.html' %}
+    </section>
+</div>
+
+<script>
+(() => {
+    const loadShop = async (url, updateHistory = true) => {
+        const response = await fetch(url, {headers: {"X-Requested-With": "XMLHttpRequest"}});
+        const html = await response.text();
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const newShop = doc.querySelector("#shop-content");
+        const newMessages = doc.querySelector("#django-messages");
+        const shop = document.querySelector("#shop-content");
+        const messagesBox = document.querySelector("#django-messages");
+        if (newShop && shop) shop.replaceWith(newShop);
+        if (newMessages && messagesBox) messagesBox.replaceWith(newMessages);
+        if (updateHistory) history.pushState({}, "", url);
+    };
+
+    document.addEventListener("submit", event => {
+        if (!event.target.matches("[data-ajax-form]")) return;
+        event.preventDefault();
+        const params = new URLSearchParams(new FormData(event.target));
+        loadShop(event.target.action + "?" + params.toString());
+    });
+    document.addEventListener("click", event => {
+        const link = event.target.closest("a[data-ajax]");
+        if (!link) return;
+        event.preventDefault();
+        loadShop(link.href);
+    });
+    window.addEventListener("popstate", () => loadShop(location.href, false));
+})();
+</script>
+{% endblock %}

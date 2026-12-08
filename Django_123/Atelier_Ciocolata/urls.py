@@ -3,7 +3,7 @@ from . import views
 
 # LAB 1, 2 și 10: rutele pentru pagina principală și /info.
 # LAB 2, 1: jurnal, istoric, despre și detaliile unei accesări.
-# LAB 2, 2, SUBPUNCTUL 10: rutele paginilor încă neimplementate.
+# LAB 2, 2,  10: rutele paginilor încă neimplementate.
 urlpatterns = [
     path("", views.index, name="index"),
     path("info", views.info, name="info"),

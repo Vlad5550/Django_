@@ -1,0 +1,90 @@
+{% extends 'Atelier_Ciocolata/baza.html' %}
+{% block title %}Contact | Atelierul de Ciocolată{% endblock %}
+{% block content %}
+<section class="panel contact-panel">
+    <p class="eyebrow">Suntem aici să te ajutăm</p>
+    <h1>Contact</h1>
+    <p>Completează formularul. Câmpurile marcate sunt obligatorii.</p>
+    <form method="post" enctype="multipart/form-data" id="contact-form">
+        {% csrf_token %}
+        {% for field in form %}
+            {% if field.name == "imagine1" or field.name == "imagine2" or field.name == "imagine3" %}
+                <div class="form-row image-upload" data-image-row="{{ field.name }}" {% if field.name != 'imagine1' %}hidden{% endif %}>
+                    {{ field.label_tag }}{{ field }}
+                    {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                </div>
+            {% elif field.is_hidden %}
+                {{ field }}
+            {% else %}
+                <div class="form-row" data-field="{{ field.name }}">
+                    {{ field.label_tag }}{{ field }}
+                    {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                    {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    {% if field.name == "cnp" %}<small id="cnp-count">Cifre introduse: 0 / 13</small>{% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+        {% for error in form.non_field_errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        <div id="max-images" class="form-note" hidden>Ați atins numărul maxim de 3 imagini.</div>
+        <div class="form-actions">
+            <button type="submit" class="button" id="contact-submit" disabled>Trimite mesajul</button>
+            <button type="reset" class="button button-light">Resetează</button>
+        </div>
+    </form>
+</section>
+<script>
+(() => {
+    const form = document.getElementById("contact-form");
+    const gdpr = form.querySelector("[name=gdpr]");
+    const submit = document.getElementById("contact-submit");
+    const cnp = form.querySelector("[name=cnp]");
+    const counter = document.getElementById("cnp-count");
+    const tip = form.querySelector("[name=tip_mesaj]");
+    const departament = form.querySelector("[name=departament]");
+    const endpoint = "{% url 'departamente_json' 'tip-placeholder' %}";
+    const updateSubmit = () => submit.disabled = !gdpr.checked;
+    gdpr.addEventListener("change", updateSubmit);
+    updateSubmit();
+
+    const countCnp = () => counter.textContent = "Cifre introduse: " + cnp.value.replace(/\D/g, "").length + " / 13";
+    cnp.addEventListener("input", countCnp);
+    countCnp();
+
+    const loadDepartments = async () => {
+        if (!tip.value) {
+            departament.innerHTML = '<option value="">Neselectat</option>';
+            return;
+        }
+        const selected = departament.value;
+        const response = await fetch(endpoint.replace("tip-placeholder", tip.value));
+        const list = await response.json();
+        departament.innerHTML = '<option value="">Neselectat</option>';
+        list.forEach(item => {
+            const option = document.createElement("option");
+            option.value = item.id;
+            option.textContent = item.nume;
+            if (String(item.id) === selected) option.selected = true;
+            departament.appendChild(option);
+        });
+    };
+    tip.addEventListener("change", loadDepartments);
+    if (tip.value) loadDepartments();
+
+    const rows = [...form.querySelectorAll("[data-image-row]")];
+    const maxImages = document.getElementById("max-images");
+    const updateImages = () => {
+        let count = 0;
+        rows.forEach((row, index) => {
+            const input = row.querySelector("input[type=file]");
+            if (index === 0 || count === index) row.hidden = false;
+            else row.hidden = true;
+            if (input.files.length) count++;
+        });
+        maxImages.hidden = count < 3;
+    };
+    rows.forEach(row => row.querySelector("input[type=file]").addEventListener("change", updateImages));
+    form.addEventListener("reset", () => setTimeout(() => { updateSubmit(); countCnp(); updateImages(); }, 0));
+    updateImages();
+})();
+</script>
+{% endblock %}

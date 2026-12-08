@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}Atelierul de Ciocolată | Administrare{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'admin/css/custom_admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+<h1 id="site-name">
+    <a href="{% url 'admin:index' %}">
+        <img src="{% static 'imagini/ciocolata.svg' %}" alt="Logo" class="admin-logo">
+        Atelierul de Ciocolată
+    </a>
+</h1>
+{% endblock %}

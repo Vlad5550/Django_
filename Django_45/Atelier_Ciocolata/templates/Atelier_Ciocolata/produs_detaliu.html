@@ -1,0 +1,55 @@
+{% extends 'Atelier_Ciocolata/baza.html' %}
+{% load static %}
+{% block title %}{{ produs.nume }} | Atelierul de Ciocolată{% endblock %}
+{% block content %}
+<section class="panel detail-product {% if stoc_limitat %}low-stock{% endif %}">
+    <div class="detail-image">
+        {% if produs.imagine %}<img src="{{ produs.imagine.url }}" alt="{{ produs.nume }}">
+        {% else %}<img src="{% static 'imagini/imagine-indisponibila.svg' %}" alt="Imagine indisponibilă">{% endif %}
+    </div>
+    <div class="detail-info">
+        <p class="category-label" style="color: {{ produs.categorie.culoare }}">
+            <i class="fa-solid {{ produs.categorie.sigla }}"></i>
+            <a href="{{ produs.categorie.get_absolute_url }}">{{ produs.categorie.nume }}</a>
+        </p>
+        <h1>{{ produs.nume }}</h1>
+        <p>{{ produs.descriere|default:"Produs artizanal pregătit în atelierul nostru." }}</p>
+        <h2 class="product-price">{{ produs.pret }} lei</h2>
+        <p><strong>Tip:</strong> {{ produs.get_tip_display }}</p>
+        <p><strong>Gramaj:</strong> {{ produs.gramaj_g }} g</p>
+        <p><strong>Procent cacao:</strong> {% if produs.procent_cacao != None %}{{ produs.procent_cacao }}%{% else %}Nespecificat{% endif %}</p>
+        <p><strong>Brand:</strong> {{ produs.brand }}</p>
+        <p><strong>Ambalaj:</strong> {{ produs.ambalaj }}</p>
+        <p><strong>Ingrediente:</strong>
+            {% for ingredient in produs.ingrediente.all %}{{ ingredient.nume }}{% if not forloop.last %}, {% endif %}{% empty %}Nespecificate{% endfor %}
+        </p>
+        <p><strong>Arome:</strong> {{ produs.arome|join:", "|default:"Nespecificate" }}</p>
+        <p><strong>Stoc:</strong> {{ produs.stoc }} bucăți</p>
+        <p><strong>Disponibil:</strong> {% if produs.disponibil %}Da{% else %}Nu{% endif %}</p>
+        <p><strong>Adăugat la:</strong> {{ produs.data_adaugare|date:"d.m.Y H:i" }}</p>
+        {% if stoc_limitat %}<p class="low-stock-label">Stoc limitat!</p>{% endif %}
+        {% if produs.taguri %}
+        <div class="tag-list"><strong>Taguri:</strong>
+            {% for tag in taguri_link %}<a href="{{ tag.url }}">#{{ tag.nume }}</a>{% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Produse din aceeași categorie</h2>
+    {% if similare %}
+    <div class="similar-grid">
+        {% for p in similare %}
+        <a class="similar-card" href="{{ p.get_absolute_url }}">
+            {% if p.imagine %}<img src="{{ p.imagine.url }}" alt="{{ p.nume }}">
+            {% else %}<img src="{% static 'imagini/imagine-indisponibila.svg' %}" alt="Imagine indisponibilă">{% endif %}
+            <strong>{{ p.nume }}</strong>
+            <span>{{ p.pret }} lei</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}<p>Nu există alte produse în această categorie.</p>{% endif %}
+</section>
+<a class="button" href="{% url 'produse' %}">Înapoi la produse</a>
+{% endblock %}

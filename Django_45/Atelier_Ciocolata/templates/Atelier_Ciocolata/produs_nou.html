@@ -1,0 +1,20 @@
+{% extends 'Atelier_Ciocolata/baza.html' %}
+{% block title %}Adaugă produs | Atelierul de Ciocolată{% endblock %}
+{% block content %}
+<section class="panel">
+    <h1>Adaugă un produs nou</h1>
+    <p>Prețul final se calculează automat din costul de producție și adaosul comercial.</p>
+    <form method="post" enctype="multipart/form-data" class="contact-form">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-row">
+            {{ field.label_tag }}{{ field }}
+            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+            {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        </div>
+        {% endfor %}
+        {% for error in form.non_field_errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        <button class="button" type="submit">Salvează produsul</button>
+    </form>
+</section>
+{% endblock %}

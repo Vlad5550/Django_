@@ -1,0 +1,10 @@
+{% extends "Atelier_Ciocolata/baza.html" %}
+{% block content %}
+<h1>Profilul meu</h1>
+{% for camp, valoare in date.items %}
+    {% if camp != "fotografie" %}<p><strong>{{ camp|capfirst }}:</strong> {{ valoare }}</p>{% endif %}
+{% endfor %}
+{% if profil_user.fotografie %}<p><img src="{{ profil_user.fotografie.url }}" alt="Fotografie profil" width="150"></p>{% endif %}
+<p><a href="{% url 'schimbare_parola' %}">Schimbă parola</a></p>
+<p><a href="{% url 'modificare_date' %}">Modifică datele</a></p>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "Atelier_Ciocolata/baza.html" %}
+{% block content %}
+<h1>Înregistrare</h1>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Creează cont</button>
+</form>
+<p>Ai deja cont? <a href="{% url 'login' %}">Autentificare</a></p>
+{% endblock %}

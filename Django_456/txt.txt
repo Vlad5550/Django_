@@ -1,0 +1,11 @@
+python manage.py makemigrations
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+
+# Bonus: generează 50 de comenzi SQL INSERT în inserturi_produse.sql
+python manage.py genereaza_inserturi_produse --numar 50
+
+# Verificări
+python manage.py check
+python manage.py test

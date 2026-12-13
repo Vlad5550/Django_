@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="titlu">
+  <title id="titlu">Imagine indisponibilă</title>
+  <rect width="640" height="420" rx="24" fill="#f3e5d6"/>
+  <rect x="205" y="95" width="230" height="175" rx="16" fill="#d4b59c" stroke="#8b5a40" stroke-width="8"/>
+  <circle cx="275" cy="150" r="18" fill="#8b5a40"/>
+  <path d="M220 245l65-65 42 40 36-32 52 57" fill="none" stroke="#8b5a40" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="320" y="330" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" font-weight="bold" fill="#603b2a">Imagine indisponibilă</text>
+</svg>

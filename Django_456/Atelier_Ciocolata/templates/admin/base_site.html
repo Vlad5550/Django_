@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{# LAB 4, TASK ADMIN, subpunctul 9: incarca stilurile custom pentru interfata admin. #}
+{# LAB 4, TASK ADMIN, subpunctul 8: titlul tabului de administrare. #}
+{% block title %}Atelierul de Ciocolată | Administrare{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'admin/css/custom_admin.css' %}">
+{% endblock %}
+
+{# LAB 4, TASK ADMIN, subpunctul 9: logo-ul este afisat in headerul admin. #}
+{% block branding %}
+<h1 id="site-name">
+    <a href="{% url 'admin:index' %}">
+        <img src="{% static 'imagini/ciocolata.svg' %}" alt="Logo" class="admin-logo">
+        Atelierul de Ciocolată
+    </a>
+</h1>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'Atelier_Ciocolata/baza.html' %}
+{% block title %}Produs sau categorie inexistentă{% endblock %}
+{% block content %}
+<section class="panel">
+    <h1>Pagina nu a fost găsită</h1>
+    <p>Produsul sau categoria solicitată nu există.</p>
+    <a class="button" href="{% url 'produse' %}">Înapoi la magazin</a>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{# LAB 4, TASK QUERYSETS, subpunctele 6 si 10: pagina curenta/numar total si linkuri anterior/urmator;
+   parametrii de sortare si taguri raman in querystring. LAB 5, TASK 2, subpunctul 3: se pastreaza si filtrele. #}
+<div class="pagination">
+    <span>Pagina {{ page_obj.number }} din {{ page_obj.paginator.num_pages }}</span>
+    {% if url_anterioara %}<a data-ajax href="{{ url_anterioara }}">‹ Anterioară</a>{% endif %}
+    {% for pagina in pagini %}
+        {% if pagina.numar == page_obj.number %}
+            <strong>{{ pagina.numar }}</strong>
+        {% else %}
+            <a data-ajax href="{{ pagina.url }}">{{ pagina.numar }}</a>
+        {% endif %}
+    {% endfor %}
+    {% if url_urmatoare %}<a data-ajax href="{{ url_urmatoare }}">Următoarea ›</a>{% endif %}
+</div>
